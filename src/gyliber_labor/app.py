@@ -1,8 +1,8 @@
 from pathlib import Path
 
-from .priority import sort_outputs
 from .store import OutputStore
 from .tui import run_tui
+from .workflow import Workflow
 
 
 DATA_DIRECTORY = Path("data/active")
@@ -10,41 +10,18 @@ DATA_DIRECTORY = Path("data/active")
 
 def run() -> None:
     store = OutputStore(DATA_DIRECTORY)
-    outputs = sort_outputs(store.load_active())
+    outputs = store.load_active()
 
-    if not outputs:
+    workflow = Workflow(outputs)
+
+    if workflow.start() is None:
         print("No active outputs.")
         return
 
-    current_index = 0
+    def complete(output):
+        store.complete(output)
 
-    while outputs:
-        current = outputs[current_index]
-
-        action = {"value": None}
-
-        def done(output):
-            store.complete(output)
-            action["value"] = "done"
-
-        def next_output(output):
-            action["value"] = "next"
-
-        run_tui(current, done, next_output)
-
-        if action["value"] == "done":
-            outputs = sort_outputs(store.load_active())
-
-            if not outputs:
-                break
-
-            current_index = 0
-
-        elif action["value"] == "next":
-            if len(outputs) > 1:
-                current_index = (current_index + 1) % len(outputs)
-            else:
-                current_index = 0
-
-        else:
-            break
+    run_tui(
+        workflow,
+        complete,
+    )

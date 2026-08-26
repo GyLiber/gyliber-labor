@@ -1,0 +1,11 @@
+{
+  "id": "002",
+  "context": "GyLiber Labor",
+  "assessment": "v1.0.0 Development",
+  "question": "Workflow",
+  "instruction": "Add the next correct behavioral test.",
+  "deadline": "2026-08-28T12:00:00",
+  "priority": 10,
+  "completed": false,
+  "sequence": 2
+}

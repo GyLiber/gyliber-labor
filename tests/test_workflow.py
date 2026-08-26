@@ -1,0 +1,168 @@
+from datetime import datetime
+
+from gyliber_labor.model import Output
+from gyliber_labor.workflow import Workflow
+
+
+def make_output(
+    output_id: str,
+    deadline: datetime,
+) -> Output:
+    return Output(
+        id=output_id,
+        context="Test",
+        assessment="Test",
+        question=output_id,
+        instruction="Write one correct line.",
+        deadline=deadline,
+    )
+
+
+def test_start_selects_highest_priority_output():
+    outputs = [
+        make_output("later", datetime(2026, 8, 30)),
+        make_output("earlier", datetime(2026, 8, 27)),
+    ]
+
+    workflow = Workflow(outputs)
+
+    current = workflow.start()
+
+    assert current is not None
+    assert current.id == "earlier"
+
+
+def test_next_recalculates_and_does_not_complete_current():
+    outputs = [
+        make_output("first", datetime(2026, 8, 27)),
+        make_output("second", datetime(2026, 8, 28)),
+    ]
+
+    workflow = Workflow(outputs)
+
+    first = workflow.start()
+    second = workflow.next()
+
+    assert first is not None
+    assert second is not None
+
+    assert first.id == "first"
+    assert second.id == "second"
+    assert first.completed is False
+
+
+def test_done_removes_current_from_active_work():
+    outputs = [
+        make_output("first", datetime(2026, 8, 27)),
+        make_output("second", datetime(2026, 8, 28)),
+    ]
+
+    workflow = Workflow(outputs)
+
+    first = workflow.start()
+    second = workflow.complete_current()
+
+    assert first is not None
+    assert second is not None
+
+    assert first.completed is True
+    assert second.id == "second"
+
+
+def test_done_with_one_output_leaves_no_active_output():
+    outputs = [
+        make_output("only", datetime(2026, 8, 27)),
+    ]
+
+    workflow = Workflow(outputs)
+
+    current = workflow.start()
+    next_output = workflow.complete_current()
+
+    assert current is not None
+    assert current.id == "only"
+    assert next_output is None
+
+def test_next_uses_new_priority_order():
+    outputs = [
+        make_output("current", datetime(2026, 8, 27)),
+        make_output("other", datetime(2026, 8, 30)),
+        make_output("urgent", datetime(2026, 8, 29)),
+    ]
+
+    workflow = Workflow(outputs)
+
+    current = workflow.start()
+
+    assert current is not None
+    assert current.id == "current"
+
+    next_output = workflow.next()
+
+    assert next_output is not None
+    assert next_output.id == "urgent"
+
+def test_next_changes_current_without_completing_it():
+    outputs = [
+        make_output("first", datetime(2026, 8, 27)),
+        make_output("second", datetime(2026, 8, 28)),
+    ]
+
+    workflow = Workflow(outputs)
+
+    first = workflow.start()
+    second = workflow.next()
+
+    assert first is not None
+    assert second is not None
+    assert first.id == "first"
+    assert second.id == "second"
+    assert first.completed is False
+    assert second.completed is False
+    assert workflow.current is second
+
+def test_next_visits_every_active_output_before_repeating():
+    outputs = [
+        make_output("first", datetime(2026, 8, 27)),
+        make_output("second", datetime(2026, 8, 28)),
+        make_output("third", datetime(2026, 8, 29)),
+    ]
+
+    workflow = Workflow(outputs)
+
+    assert workflow.start().id == "first"
+    assert workflow.next().id == "second"
+    assert workflow.next().id == "third"
+    assert workflow.next().id == "first"
+
+def test_completed_output_is_removed_from_rotation():
+    outputs = [
+        make_output("first", datetime(2026, 8, 27)),
+        make_output("second", datetime(2026, 8, 28)),
+        make_output("third", datetime(2026, 8, 29)),
+    ]
+
+    workflow = Workflow(outputs)
+
+    assert workflow.start().id == "first"
+    assert workflow.next().id == "second"
+
+    completed = workflow.complete_current()
+
+    assert completed is not None
+    assert completed.id == "third"
+
+    assert workflow.next().id == "first"
+
+def test_rotation_starts_with_priority_order():
+    outputs = [
+        make_output("third", datetime(2026, 8, 29)),
+        make_output("first", datetime(2026, 8, 27)),
+        make_output("second", datetime(2026, 8, 28)),
+    ]
+
+    workflow = Workflow(outputs)
+
+    assert workflow.start().id == "first"
+    assert workflow.next().id == "second"
+    assert workflow.next().id == "third"

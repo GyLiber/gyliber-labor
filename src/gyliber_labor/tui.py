@@ -4,9 +4,8 @@ from .model import Output
 
 
 def run_tui(
-    output: Output,
+    workflow,
     on_done,
-    on_next,
 ) -> None:
     def screen(stdscr):
         curses.curs_set(0)
@@ -17,6 +16,11 @@ def run_tui(
         curses.init_pair(2, curses.COLOR_GREEN, -1)
 
         while True:
+            output = workflow.current
+
+            if output is None:
+                return
+
             stdscr.erase()
 
             height, width = stdscr.getmaxyx()
@@ -30,12 +34,10 @@ def run_tui(
                 curses.color_pair(1) | curses.A_BOLD,
             )
 
-            context = f"{output.context} — {output.assessment}"
-
             stdscr.addstr(
                 4,
                 4,
-                context,
+                f"{output.context} — {output.assessment}",
                 curses.A_BOLD,
             )
 
@@ -64,13 +66,12 @@ def run_tui(
 
             if key in (ord("d"), ord("D")):
                 on_done(output)
-                return
+                workflow.complete_current()
 
-            if key in (ord("n"), ord("N")):
-                on_next(output)
-                return
+            elif key in (ord("n"), ord("N")):
+                workflow.next()
 
-            if key in (ord("q"), ord("Q")):
+            elif key in (ord("q"), ord("Q")):
                 return
 
     curses.wrapper(screen)

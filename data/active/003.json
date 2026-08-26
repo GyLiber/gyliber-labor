@@ -1,0 +1,11 @@
+{
+  "id": "003",
+  "context": "GyLiber Labor",
+  "assessment": "v1.0.0 Development",
+  "question": "TUI",
+  "instruction": "Improve the single-output presentation.",
+  "deadline": "2026-08-29T12:00:00",
+  "priority": 5,
+  "completed": false,
+  "sequence": 3
+}
