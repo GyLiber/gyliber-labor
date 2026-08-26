@@ -12,3 +12,4 @@ class Output:
     deadline: datetime
     priority: int = 0
     completed: bool = False
+    sequence: int = 0

@@ -9,6 +9,7 @@ def make_output(
     deadline: datetime,
     priority: int = 0,
     completed: bool = False,
+    sequence: int = 0,
 ) -> Output:
     return Output(
         id=output_id,
@@ -19,6 +20,7 @@ def make_output(
         deadline=deadline,
         priority=priority,
         completed=completed,
+        sequence=sequence,
     )
 
 
@@ -62,3 +64,39 @@ def test_priority_breaks_equal_deadline():
     ordered = sort_outputs(outputs)
 
     assert [output.id for output in ordered] == ["high", "low"]
+
+
+def test_sequence_breaks_complete_tie():
+    deadline = datetime(2026, 8, 27)
+
+    outputs = [
+        make_output("second", deadline, sequence=2),
+        make_output("first", deadline, sequence=1),
+    ]
+
+    ordered = sort_outputs(outputs)
+
+    assert [output.id for output in ordered] == ["first", "second"]
+
+def test_deadline_prevents_course_round_robin_from_overriding_urgency():
+    outputs = [
+        make_output(
+            "course-a",
+            datetime(2026, 8, 30),
+            sequence=1,
+        ),
+        make_output(
+            "course-b",
+            datetime(2026, 8, 27),
+            sequence=2,
+        ),
+        make_output(
+            "course-c",
+            datetime(2026, 9, 2),
+            sequence=3,
+        ),
+    ]
+
+    ordered = sort_outputs(outputs)
+
+    assert ordered[0].id == "course-b"
