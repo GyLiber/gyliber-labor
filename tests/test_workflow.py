@@ -166,3 +166,64 @@ def test_rotation_starts_with_priority_order():
     assert workflow.start().id == "first"
     assert workflow.next().id == "second"
     assert workflow.next().id == "third"
+
+def test_refresh_does_not_change_current_output():
+    outputs = [
+        make_output("current", datetime(2026, 8, 28)),
+        make_output("other", datetime(2026, 8, 30)),
+    ]
+
+    workflow = Workflow(outputs)
+
+    current = workflow.start()
+
+    assert current is not None
+    assert current.id == "current"
+
+    refreshed_outputs = [
+        make_output("current", datetime(2026, 8, 31)),
+        make_output("other", datetime(2026, 8, 27)),
+    ]
+
+    workflow.refresh(refreshed_outputs)
+
+    assert workflow.current is not None
+    assert workflow.current.id == "current"
+
+def test_next_uses_refreshed_background():
+    outputs = [
+        make_output("current", datetime(2026, 8, 28)),
+        make_output("other", datetime(2026, 8, 30)),
+    ]
+
+    workflow = Workflow(outputs)
+
+    assert workflow.start().id == "current"
+
+    refreshed_outputs = [
+        make_output("current", datetime(2026, 8, 31)),
+        make_output("other", datetime(2026, 8, 27)),
+    ]
+
+    workflow.refresh(refreshed_outputs)
+
+    assert workflow.next().id == "other"
+
+def test_next_sees_changed_deadline_after_refresh():
+    outputs = [
+        make_output("current", datetime(2026, 8, 28)),
+        make_output("other", datetime(2026, 8, 30)),
+    ]
+
+    workflow = Workflow(outputs)
+
+    assert workflow.start().id == "current"
+
+    refreshed_outputs = [
+        make_output("current", datetime(2026, 8, 31)),
+        make_output("other", datetime(2026, 8, 27)),
+    ]
+
+    workflow.refresh(refreshed_outputs)
+
+    assert workflow.next().id == "other"

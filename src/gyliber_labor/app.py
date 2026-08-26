@@ -10,9 +10,7 @@ DATA_DIRECTORY = Path("data/active")
 
 def run() -> None:
     store = OutputStore(DATA_DIRECTORY)
-    outputs = store.load_active()
-
-    workflow = Workflow(outputs)
+    workflow = Workflow(store.load_active())
 
     if workflow.start() is None:
         print("No active outputs.")
@@ -24,4 +22,5 @@ def run() -> None:
     run_tui(
         workflow,
         complete,
+        store.load_active,
     )

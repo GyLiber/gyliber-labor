@@ -6,6 +6,7 @@ from .model import Output
 def run_tui(
     workflow,
     on_done,
+    load_outputs,
 ) -> None:
     def screen(stdscr):
         curses.curs_set(0)
@@ -69,6 +70,7 @@ def run_tui(
                 workflow.complete_current()
 
             elif key in (ord("n"), ord("N")):
+                workflow.refresh(load_outputs())
                 workflow.next()
 
             elif key in (ord("q"), ord("Q")):
