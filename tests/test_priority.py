@@ -4,20 +4,28 @@ from gyliber_labor.model import Output
 from gyliber_labor.priority import sort_outputs
 
 
+def make_output(
+    output_id: str,
+    deadline: datetime,
+    priority: int = 0,
+    completed: bool = False,
+) -> Output:
+    return Output(
+        id=output_id,
+        context="Test Context",
+        assessment="Test Assessment",
+        question="Test Question",
+        instruction="Test instruction",
+        deadline=deadline,
+        priority=priority,
+        completed=completed,
+    )
+
+
 def test_earliest_deadline_is_first():
     outputs = [
-        Output(
-            id="late",
-            context="Course B",
-            title="Later output",
-            deadline=datetime(2026, 8, 30),
-        ),
-        Output(
-            id="early",
-            context="Course A",
-            title="Earlier output",
-            deadline=datetime(2026, 8, 27),
-        ),
+        make_output("late", datetime(2026, 8, 30)),
+        make_output("early", datetime(2026, 8, 27)),
     ]
 
     ordered = sort_outputs(outputs)
@@ -27,18 +35,14 @@ def test_earliest_deadline_is_first():
 
 def test_completed_outputs_are_excluded():
     outputs = [
-        Output(
-            id="done",
-            context="Course A",
-            title="Completed output",
-            deadline=datetime(2026, 8, 27),
+        make_output(
+            "done",
+            datetime(2026, 8, 27),
             completed=True,
         ),
-        Output(
-            id="active",
-            context="Course B",
-            title="Active output",
-            deadline=datetime(2026, 8, 28),
+        make_output(
+            "active",
+            datetime(2026, 8, 28),
         ),
     ]
 
@@ -51,20 +55,8 @@ def test_priority_breaks_equal_deadline():
     deadline = datetime(2026, 8, 27)
 
     outputs = [
-        Output(
-            id="low",
-            context="Course A",
-            title="Low priority",
-            deadline=deadline,
-            priority=1,
-        ),
-        Output(
-            id="high",
-            context="Course B",
-            title="High priority",
-            deadline=deadline,
-            priority=10,
-        ),
+        make_output("low", deadline, priority=1),
+        make_output("high", deadline, priority=10),
     ]
 
     ordered = sort_outputs(outputs)

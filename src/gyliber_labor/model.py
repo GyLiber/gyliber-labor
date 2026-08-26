@@ -6,7 +6,9 @@ from datetime import datetime
 class Output:
     id: str
     context: str
-    title: str
+    assessment: str
+    question: str
+    instruction: str
     deadline: datetime
     priority: int = 0
     completed: bool = False

@@ -22,6 +22,7 @@ def run_tui(
             height, width = stdscr.getmaxyx()
 
             title = "GYLIBER LABOR"
+
             stdscr.addstr(
                 1,
                 max(0, (width - len(title)) // 2),
@@ -29,17 +30,25 @@ def run_tui(
                 curses.color_pair(1) | curses.A_BOLD,
             )
 
+            context = f"{output.context} — {output.assessment}"
+
             stdscr.addstr(
                 4,
                 4,
-                output.context,
+                context,
                 curses.A_BOLD,
             )
 
             stdscr.addstr(
                 6,
                 4,
-                output.title,
+                output.question,
+            )
+
+            stdscr.addstr(
+                8,
+                4,
+                output.instruction,
             )
 
             stdscr.addstr(
