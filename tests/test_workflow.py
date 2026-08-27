@@ -273,3 +273,78 @@ def test_newly_urgent_output_can_break_rotation():
     workflow.refresh(refreshed_outputs)
 
     assert workflow.next(now).id == "third"
+
+def test_output_with_uncompleted_dependency_is_not_selected():
+    prerequisite = make_output(
+        "prerequisite",
+        datetime(2026, 8, 27),
+    )
+
+    dependent = make_output(
+        "dependent",
+        datetime(2026, 8, 28),
+    )
+
+    dependent.depends_on = ["prerequisite"]
+
+    workflow = Workflow([prerequisite, dependent])
+
+    current = workflow.start()
+
+    assert current is not None
+    assert current.id == "prerequisite"
+
+def test_all_dependencies_must_be_completed():
+    first = make_output(
+        "first",
+        datetime(2026, 8, 27),
+    )
+
+    second = make_output(
+        "second",
+        datetime(2026, 8, 28),
+    )
+
+    dependent = make_output(
+        "dependent",
+        datetime(2026, 8, 29),
+    )
+
+    dependent.depends_on = ["first", "second"]
+
+    first.completed = True
+
+    workflow = Workflow(
+        [first, second, dependent]
+    )
+
+    current = workflow.start()
+
+    assert current is not None
+    assert current.id == "second"
+
+def test_preparation_output_unlocks_direct_output():
+    preparation = make_output(
+        "definition",
+        datetime(2026, 8, 30),
+    )
+
+    preparation.output_type = "preparation"
+
+    direct = make_output(
+        "proof-line",
+        datetime(2026, 8, 30),
+    )
+
+    direct.output_type = "direct"
+    direct.depends_on = ["definition"]
+
+    workflow = Workflow([preparation, direct])
+
+    assert workflow.start().id == "definition"
+
+    preparation.completed = True
+
+    workflow.refresh([preparation, direct])
+
+    assert workflow.next().id == "proof-line"

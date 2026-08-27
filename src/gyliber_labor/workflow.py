@@ -56,8 +56,9 @@ class Workflow:
             urgent = [
                 output
                 for output in ordered
-                if is_urgent(output, now)
-                and output.id != current_id
+                if output.id != current_id
+                and is_urgent(output, now)
+                and self._dependencies_completed(output)
             ]
 
             if urgent:
@@ -67,6 +68,7 @@ class Workflow:
             output
             for output in ordered
             if output.id not in self._seen
+            and self._dependencies_completed(output)
         ]
 
         if unseen:
@@ -74,11 +76,32 @@ class Workflow:
 
         self._seen.clear()
 
-        if current_id is None:
-            return ordered[0]
+        available = [
+            output
+            for output in ordered
+            if self._dependencies_completed(output)
+        ]
 
-        for output in ordered:
+        if not available:
+            return None
+
+        if current_id is None:
+            return available[0]
+
+        for output in available:
             if output.id != current_id:
                 return output
 
-        return ordered[0]
+        return available[0]
+
+    def _dependencies_completed(self, output: Output) -> bool:
+        completed_ids = {
+            item.id
+            for item in self.outputs
+            if item.completed
+        }
+
+        return all(
+            dependency_id in completed_ids
+            for dependency_id in output.depends_on
+        )
