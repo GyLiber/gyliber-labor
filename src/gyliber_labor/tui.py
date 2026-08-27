@@ -1,4 +1,5 @@
 import curses
+from datetime import datetime
 
 from .model import Output
 
@@ -67,11 +68,11 @@ def run_tui(
 
             if key in (ord("d"), ord("D")):
                 on_done(output)
-                workflow.complete_current()
+                workflow.complete_current(datetime.now())
 
             elif key in (ord("n"), ord("N")):
                 workflow.refresh(load_outputs())
-                workflow.next()
+                workflow.next(datetime.now())
 
             elif key in (ord("q"), ord("Q")):
                 return

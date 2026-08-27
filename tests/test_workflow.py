@@ -227,3 +227,49 @@ def test_next_sees_changed_deadline_after_refresh():
     workflow.refresh(refreshed_outputs)
 
     assert workflow.next().id == "other"
+
+def test_urgent_output_overrides_rotation():
+    from datetime import timedelta
+
+    now = datetime(2026, 8, 27, 8, 0)
+
+    outputs = [
+        make_output("first", now + timedelta(hours=2)),
+        make_output("second", now + timedelta(days=3)),
+        make_output("third", now + timedelta(days=4)),
+    ]
+
+    workflow = Workflow(outputs)
+
+    assert workflow.start(now).id == "first"
+
+    next_output = workflow.next(now)
+
+    assert next_output is not None
+    assert next_output.id == "second"
+
+def test_newly_urgent_output_can_break_rotation():
+    from datetime import timedelta
+
+    now = datetime(2026, 8, 27, 8, 0)
+
+    outputs = [
+        make_output("first", now + timedelta(days=3)),
+        make_output("second", now + timedelta(days=4)),
+        make_output("third", now + timedelta(days=5)),
+    ]
+
+    workflow = Workflow(outputs)
+
+    assert workflow.start(now).id == "first"
+    assert workflow.next(now).id == "second"
+
+    refreshed_outputs = [
+        make_output("first", now + timedelta(days=3)),
+        make_output("second", now + timedelta(days=4)),
+        make_output("third", now + timedelta(hours=2)),
+    ]
+
+    workflow.refresh(refreshed_outputs)
+
+    assert workflow.next(now).id == "third"

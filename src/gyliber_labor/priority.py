@@ -1,6 +1,8 @@
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from .model import Output
+
+URGENCY_WINDOW = timedelta(hours=24)
 
 
 def sort_outputs(
@@ -20,3 +22,6 @@ def sort_outputs(
             output.sequence,
         ),
     )
+
+def is_urgent(output, now: datetime) -> bool:
+    return output.deadline <= now + URGENCY_WINDOW
