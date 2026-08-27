@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 
 
@@ -13,3 +13,5 @@ class Output:
     priority: int = 0
     completed: bool = False
     sequence: int = 0
+    output_type: str = "direct"
+    depends_on: list[str] = field(default_factory=list)
