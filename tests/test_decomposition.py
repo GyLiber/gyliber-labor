@@ -1,12 +1,12 @@
 import json
-
-from gyliber_labor.decomposition import load_decomposition
 from datetime import datetime
 
 import pytest
 
 from gyliber_labor.decomposition import (
     convert_decomposition,
+    load_decomposition,
+    promote_decomposition,
     validate_decomposition,
 )
 
@@ -121,3 +121,41 @@ def test_convert_decomposition_creates_output():
     assert outputs[0].deadline == datetime(2026, 8, 28, 6, 0)
     assert outputs[0].output_type == "direct"
     assert outputs[0].depends_on == []
+
+def test_promote_decomposition_writes_active_output(tmp_path):
+    from gyliber_labor.decomposition import promote_decomposition
+
+    active_directory = tmp_path / "active"
+
+    records = [valid_record()]
+
+    outputs = promote_decomposition(
+        records,
+        active_directory,
+    )
+
+    assert len(outputs) == 1
+
+    path = active_directory / "example.json"
+
+    assert path.exists()
+
+    data = json.loads(path.read_text(encoding="utf-8"))
+
+    assert data["id"] == "example"
+    assert data["output_type"] == "direct"
+    assert data["depends_on"] == []
+
+def test_promote_decomposition_does_not_write_invalid_output(tmp_path):
+    active_directory = tmp_path / "active"
+
+    record = valid_record()
+    record["output_type"] = "invalid"
+
+    with pytest.raises(ValueError):
+        promote_decomposition(
+            [record],
+            active_directory,
+        )
+
+    assert not active_directory.exists()

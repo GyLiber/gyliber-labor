@@ -105,3 +105,35 @@ def convert_decomposition(records: list[dict]) -> list[Output]:
         )
         for record in records
     ]
+
+def promote_decomposition(
+    records: list[dict],
+    active_directory: Path,
+) -> list[Output]:
+    outputs = convert_decomposition(records)
+
+    active_directory.mkdir(parents=True, exist_ok=True)
+
+    for output in outputs:
+        path = active_directory / f"{output.id}.json"
+
+        data = {
+            "id": output.id,
+            "context": output.context,
+            "assessment": output.assessment,
+            "question": output.question,
+            "instruction": output.instruction,
+            "deadline": output.deadline.isoformat(),
+            "priority": output.priority,
+            "completed": output.completed,
+            "sequence": output.sequence,
+            "output_type": output.output_type,
+            "depends_on": output.depends_on,
+        }
+
+        path.write_text(
+            json.dumps(data, indent=2) + "\n",
+            encoding="utf-8",
+        )
+
+    return outputs
