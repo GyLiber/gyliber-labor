@@ -37,15 +37,46 @@ def test_output_can_be_saved_and_loaded(tmp_path):
     assert output.completed is False
 
 
-def test_completed_output_is_persisted(tmp_path):
-    store = OutputStore(tmp_path)
+def test_completed_output_is_moved_to_completed_directory(tmp_path):
+    active = tmp_path / "active"
+    completed = tmp_path / "completed"
+
+    store = OutputStore(
+        active,
+        completed,
+    )
+
+    output = make_output()
+
+    store.save(output)
+
+    active_path = active / "001.json"
+    completed_path = completed / "001.json"
+
+    assert active_path.exists()
+    assert not completed_path.exists()
+
+    store.complete(output)
+
+    assert not active_path.exists()
+    assert completed_path.exists()
+
+    data = completed_path.read_text(encoding="utf-8")
+
+    assert '"completed": true' in data
+
+def test_completed_output_is_not_returned_by_active_loader(tmp_path):
+    active = tmp_path / "active"
+    completed = tmp_path / "completed"
+
+    store = OutputStore(
+        active,
+        completed,
+    )
 
     output = make_output()
 
     store.save(output)
     store.complete(output)
 
-    loaded = store.load_active()
-
-    assert len(loaded) == 1
-    assert loaded[0].completed is True
+    assert store.load_active() == []
