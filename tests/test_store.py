@@ -80,3 +80,48 @@ def test_completed_output_is_not_returned_by_active_loader(tmp_path):
     store.complete(output)
 
     assert store.load_active() == []
+
+def test_load_completed_returns_archived_outputs(tmp_path):
+    active = tmp_path / "active"
+    completed = tmp_path / "completed"
+
+    store = OutputStore(active, completed)
+
+    output = make_output()
+
+    store.save(output)
+    store.complete(output)
+
+    completed_outputs = store.load_completed()
+
+    assert len(completed_outputs) == 1
+    assert completed_outputs[0].id == output.id
+    assert completed_outputs[0].completed is True
+
+def test_externalized_count_tracks_completed_outputs(tmp_path):
+    active = tmp_path / "active"
+    completed = tmp_path / "completed"
+
+    store = OutputStore(active, completed)
+
+    assert store.externalized_count() == 0
+
+    first = make_output()
+    store.save(first)
+    store.complete(first)
+
+    assert store.externalized_count() == 1
+
+    second = Output(
+        id="002",
+        context="Mathematics",
+        assessment="Tutorial",
+        question="Question 2",
+        instruction="Write one correct line.",
+        deadline=first.deadline,
+    )
+
+    store.save(second)
+    store.complete(second)
+
+    assert store.externalized_count() == 2

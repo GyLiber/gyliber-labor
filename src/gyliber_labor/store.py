@@ -56,3 +56,16 @@ class OutputStore:
             json.dumps(data, indent=2) + "\n",
             encoding="utf-8",
         )
+
+    def load_completed(self) -> list[Output]:
+        outputs = []
+
+        for path in sorted(self.completed_directory.glob("*.json")):
+            data = json.loads(path.read_text(encoding="utf-8"))
+            data["deadline"] = datetime.fromisoformat(data["deadline"])
+            outputs.append(Output(**data))
+
+        return outputs
+
+    def externalized_count(self) -> int:
+        return len(list(self.completed_directory.glob("*.json")))
