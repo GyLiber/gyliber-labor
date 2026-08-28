@@ -348,3 +348,63 @@ def test_preparation_output_unlocks_direct_output():
     workflow.refresh([preparation, direct])
 
     assert workflow.next().id == "proof-line"
+
+def test_completed_urgent_outputs_fall_back_to_remaining_active_output():
+    from datetime import datetime
+
+    overdue_one = Output(
+        id="001",
+        context="Test",
+        assessment="Test",
+        question="Question 1",
+        instruction="First output.",
+        deadline=datetime(2026, 8, 20, 12, 0),
+        priority=0,
+        completed=False,
+        sequence=0,
+    )
+
+    overdue_two = Output(
+        id="002",
+        context="Test",
+        assessment="Test",
+        question="Question 2",
+        instruction="Second output.",
+        deadline=datetime(2026, 8, 21, 12, 0),
+        priority=0,
+        completed=False,
+        sequence=0,
+    )
+
+    future = Output(
+        id="003",
+        context="Test",
+        assessment="Test",
+        question="Question 3",
+        instruction="Third output.",
+        deadline=datetime(2026, 9, 5, 12, 0),
+        priority=0,
+        completed=False,
+        sequence=0,
+    )
+
+    workflow = Workflow(
+        [
+            overdue_one,
+            overdue_two,
+            future,
+        ]
+    )
+
+    now = datetime(2026, 8, 28, 18, 0)
+
+    assert workflow.start(now).id == "001"
+
+    workflow.complete_current(now)
+
+    assert workflow.current.id == "002"
+
+    workflow.complete_current(now)
+
+    assert workflow.current is not None
+    assert workflow.current.id == "003"

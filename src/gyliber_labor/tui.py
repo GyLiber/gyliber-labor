@@ -68,7 +68,9 @@ def run_tui(
 
             if key in (ord("d"), ord("D")):
                 on_done(output)
-                workflow.complete_current(datetime.now())
+            
+                if workflow.current is None:
+                    break
 
             elif key in (ord("n"), ord("N")):
                 workflow.refresh(load_outputs())

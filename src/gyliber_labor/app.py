@@ -1,5 +1,6 @@
 import sys
 from pathlib import Path
+from datetime import datetime
 
 from .store import OutputStore
 from .tui import run_tui
@@ -68,7 +69,7 @@ def start_workflow() -> None:
 
     def complete(output):
         store.complete(output)
-        workflow.complete_current()
+        return workflow.complete_current(datetime.now())
 
     run_tui(
         workflow,
