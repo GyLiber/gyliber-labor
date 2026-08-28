@@ -89,3 +89,51 @@ def test_prepare_rejects_invalid_decomposition(
 
     assert output.startswith("Preparation failed:")
     assert not active.exists()
+
+def test_completion_persists_before_workflow_advances(tmp_path):
+    from datetime import datetime
+
+    from gyliber_labor.model import Output
+    from gyliber_labor.store import OutputStore
+    from gyliber_labor.workflow import Workflow
+
+    active = tmp_path / "active"
+    completed = tmp_path / "completed"
+
+    store = OutputStore(active, completed)
+
+    first = Output(
+        id="001",
+        context="Mathematics",
+        assessment="Tutorial 1",
+        question="Question 1",
+        instruction="First output.",
+        deadline=datetime(2026, 8, 28, 6, 0),
+    )
+
+    second = Output(
+        id="002",
+        context="Computer Science",
+        assessment="Tutorial 1",
+        question="Question 1",
+        instruction="Second output.",
+        deadline=datetime(2026, 8, 28, 6, 0),
+    )
+
+    store.save(first)
+    store.save(second)
+
+    workflow = Workflow(store.load_active())
+    assert workflow.start() is not None
+    assert workflow.current.id == "001"
+
+    def complete(output):
+        store.complete(output)
+        workflow.complete_current()
+
+    complete(workflow.current)
+
+    assert not (active / "001.json").exists()
+    assert (completed / "001.json").exists()
+    assert workflow.current is not None
+    assert workflow.current.id == "002"

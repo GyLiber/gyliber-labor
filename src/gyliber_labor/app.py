@@ -45,6 +45,7 @@ def start_workflow() -> None:
 
     def complete(output):
         store.complete(output)
+        workflow.complete_current()
 
     run_tui(
         workflow,
