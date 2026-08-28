@@ -26,7 +26,7 @@ def test_prepare_promotes_decomposition(tmp_path, monkeypatch, capsys):
         encoding="utf-8",
     )
 
-    monkeypatch.setattr(app, "DATA_DIRECTORY", active)
+    monkeypatch.setattr(app, "ACTIVE_DIRECTORY", active)
     monkeypatch.setattr(
         app.sys,
         "argv",
@@ -72,7 +72,7 @@ def test_prepare_rejects_invalid_decomposition(
         encoding="utf-8",
     )
 
-    monkeypatch.setattr(app, "DATA_DIRECTORY", active)
+    monkeypatch.setattr(app, "ACTIVE_DIRECTORY", active)
     monkeypatch.setattr(
         app.sys,
         "argv",

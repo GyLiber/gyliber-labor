@@ -5,9 +5,7 @@ from .decomposition import load_decomposition, promote_decomposition
 from .store import OutputStore
 from .tui import run_tui
 from .workflow import Workflow
-
-
-DATA_DIRECTORY = Path("data/active")
+from .paths import ACTIVE_DIRECTORY, PREPARED_DIRECTORY
 
 
 def run() -> None:
@@ -27,7 +25,7 @@ def prepare(arguments: list[str]) -> None:
 
     try:
         records = load_decomposition(path)
-        outputs = promote_decomposition(records, DATA_DIRECTORY)
+        outputs = promote_decomposition(records, ACTIVE_DIRECTORY)
     except (OSError, ValueError) as error:
         print(f"Preparation failed: {error}")
         return
@@ -36,7 +34,7 @@ def prepare(arguments: list[str]) -> None:
 
 
 def start_workflow() -> None:
-    store = OutputStore(DATA_DIRECTORY)
+    store = OutputStore(ACTIVE_DIRECTORY)
     workflow = Workflow(store.load_active())
 
     if workflow.start() is None:
