@@ -1,11 +1,13 @@
-{
-  "id": "math344-tutorial-01-q01-definition",
-  "context": "Mathematics 344",
-  "assessment": "Tutorial 1",
-  "question": "Question 1",
-  "instruction": "Write the definition of a countable set in formal logical form.",
-  "deadline": "2026-08-28T06:00:00",
-  "priority": 0,
-  "output_type": "preparation",
-  "depends_on": []
-}
+[
+  {
+    "id": "math344-tutorial-01-q01-definition",
+    "context": "Mathematics 344",
+    "assessment": "Tutorial 1",
+    "question": "Question 1",
+    "instruction": "Write the definition of a countable set in formal logical form.",
+    "deadline": "2026-08-28T06:00:00",
+    "priority": 0,
+    "output_type": "preparation",
+    "depends_on": []
+  }
+]
