@@ -7,6 +7,18 @@ from .model import Output
 
 VALID_OUTPUT_TYPES = {"direct", "preparation"}
 
+REQUIRED_FIELDS = {
+    "id",
+    "context",
+    "assessment",
+    "question",
+    "instruction",
+    "deadline",
+    "priority",
+    "output_type",
+    "depends_on",
+}
+
 
 def load_decomposition(path: Path) -> list[dict]:
     with path.open("r", encoding="utf-8") as file:
@@ -19,25 +31,13 @@ def load_decomposition(path: Path) -> list[dict]:
 
 
 def validate_decomposition(records: list[dict]) -> None:
-    required_fields = {
-        "id",
-        "context",
-        "assessment",
-        "question",
-        "instruction",
-        "deadline",
-        "priority",
-        "output_type",
-        "depends_on",
-    }
-
     ids = set()
 
     for record in records:
         if not isinstance(record, dict):
             raise ValueError("Each decomposition record must be an object.")
 
-        missing = required_fields - record.keys()
+        missing = REQUIRED_FIELDS - record.keys()
 
         if missing:
             raise ValueError(
@@ -106,16 +106,15 @@ def convert_decomposition(records: list[dict]) -> list[Output]:
         for record in records
     ]
 
-def promote_decomposition(
-    records: list[dict],
-    active_directory: Path,
-) -> list[Output]:
-    outputs = convert_decomposition(records)
 
-    active_directory.mkdir(parents=True, exist_ok=True)
+def write_outputs(
+    outputs: list[Output],
+    directory: Path,
+) -> None:
+    directory.mkdir(parents=True, exist_ok=True)
 
     for output in outputs:
-        path = active_directory / f"{output.id}.json"
+        path = directory / f"{output.id}.json"
 
         data = {
             "id": output.id,
@@ -136,4 +135,26 @@ def promote_decomposition(
             encoding="utf-8",
         )
 
+
+def prepare_decomposition(
+    records: list[dict],
+    prepared_directory: Path,
+) -> list[Output]:
+    outputs = convert_decomposition(records)
+    write_outputs(outputs, prepared_directory)
     return outputs
+
+
+def activate_prepared(
+    prepared_directory: Path,
+    active_directory: Path,
+) -> int:
+    prepared_files = sorted(prepared_directory.glob("*.json"))
+
+    active_directory.mkdir(parents=True, exist_ok=True)
+
+    for path in prepared_files:
+        destination = active_directory / path.name
+        path.replace(destination)
+
+    return len(prepared_files)

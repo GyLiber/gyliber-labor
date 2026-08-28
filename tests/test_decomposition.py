@@ -6,8 +6,9 @@ import pytest
 from gyliber_labor.decomposition import (
     convert_decomposition,
     load_decomposition,
-    promote_decomposition,
     validate_decomposition,
+    activate_prepared,
+    prepare_decomposition,
 )
 
 
@@ -122,21 +123,17 @@ def test_convert_decomposition_creates_output():
     assert outputs[0].output_type == "direct"
     assert outputs[0].depends_on == []
 
-def test_promote_decomposition_writes_active_output(tmp_path):
-    from gyliber_labor.decomposition import promote_decomposition
+def test_prepare_decomposition_writes_prepared_output(tmp_path):
+    prepared = tmp_path / "prepared"
 
-    active_directory = tmp_path / "active"
-
-    records = [valid_record()]
-
-    outputs = promote_decomposition(
-        records,
-        active_directory,
+    outputs = prepare_decomposition(
+        [valid_record()],
+        prepared,
     )
 
     assert len(outputs) == 1
 
-    path = active_directory / "example.json"
+    path = prepared / "example.json"
 
     assert path.exists()
 
@@ -146,16 +143,34 @@ def test_promote_decomposition_writes_active_output(tmp_path):
     assert data["output_type"] == "direct"
     assert data["depends_on"] == []
 
-def test_promote_decomposition_does_not_write_invalid_output(tmp_path):
-    active_directory = tmp_path / "active"
+def test_activate_prepared_moves_outputs_to_active(tmp_path):
+    prepared = tmp_path / "prepared"
+    active = tmp_path / "active"
+
+    prepare_decomposition(
+        [valid_record()],
+        prepared,
+    )
+
+    count = activate_prepared(
+        prepared,
+        active,
+    )
+
+    assert count == 1
+    assert not (prepared / "example.json").exists()
+    assert (active / "example.json").exists()
+
+def test_invalid_decomposition_never_reaches_prepared(tmp_path):
+    prepared = tmp_path / "prepared"
 
     record = valid_record()
-    record["output_type"] = "invalid"
+    record["deadline"] = "invalid"
 
     with pytest.raises(ValueError):
-        promote_decomposition(
+        prepare_decomposition(
             [record],
-            active_directory,
+            prepared,
         )
 
-    assert not active_directory.exists()
+    assert not prepared.exists()

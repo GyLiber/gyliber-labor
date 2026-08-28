@@ -5,7 +5,7 @@ from gyliber_labor import app
 
 def test_prepare_promotes_decomposition(tmp_path, monkeypatch, capsys):
     decomposition = tmp_path / "decomposition.json"
-    active = tmp_path / "active"
+    prepared = tmp_path / "prepared"
 
     decomposition.write_text(
         """
@@ -26,7 +26,11 @@ def test_prepare_promotes_decomposition(tmp_path, monkeypatch, capsys):
         encoding="utf-8",
     )
 
-    monkeypatch.setattr(app, "ACTIVE_DIRECTORY", active)
+    monkeypatch.setattr(
+        app,
+        "PREPARED_DIRECTORY",
+        prepared,
+    )
     monkeypatch.setattr(
         app.sys,
         "argv",
@@ -42,7 +46,7 @@ def test_prepare_promotes_decomposition(tmp_path, monkeypatch, capsys):
     output = capsys.readouterr().out
 
     assert output == "Prepared 1 output(s).\n"
-    assert (active / "example.json").exists()
+    assert (prepared / "example.json").exists()
 
 
 def test_prepare_rejects_invalid_decomposition(
@@ -51,7 +55,7 @@ def test_prepare_rejects_invalid_decomposition(
     capsys,
 ):
     decomposition = tmp_path / "decomposition.json"
-    active = tmp_path / "active"
+    prepared = tmp_path / "prepared"
 
     decomposition.write_text(
         """
@@ -72,7 +76,11 @@ def test_prepare_rejects_invalid_decomposition(
         encoding="utf-8",
     )
 
-    monkeypatch.setattr(app, "ACTIVE_DIRECTORY", active)
+    monkeypatch.setattr(
+        app,
+        "PREPARED_DIRECTORY",
+        prepared,
+    )
     monkeypatch.setattr(
         app.sys,
         "argv",
@@ -88,7 +96,7 @@ def test_prepare_rejects_invalid_decomposition(
     output = capsys.readouterr().out
 
     assert output.startswith("Preparation failed:")
-    assert not active.exists()
+    assert not prepared.exists()
 
 def test_completion_persists_before_workflow_advances(tmp_path):
     from datetime import datetime
@@ -137,3 +145,40 @@ def test_completion_persists_before_workflow_advances(tmp_path):
     assert (completed / "001.json").exists()
     assert workflow.current is not None
     assert workflow.current.id == "002"
+
+def test_activate_command_moves_prepared_outputs(
+    tmp_path,
+    monkeypatch,
+    capsys,
+):
+    prepared = tmp_path / "prepared"
+    active = tmp_path / "active"
+
+    prepared.mkdir()
+
+    source = prepared / "example.json"
+
+    source.write_text(
+        "{}",
+        encoding="utf-8",
+    )
+
+    monkeypatch.setattr(app, "PREPARED_DIRECTORY", prepared)
+    monkeypatch.setattr(app, "ACTIVE_DIRECTORY", active)
+
+    monkeypatch.setattr(
+        app.sys,
+        "argv",
+        [
+            "gyliber",
+            "activate",
+        ],
+    )
+
+    app.run()
+
+    output = capsys.readouterr().out
+
+    assert output == "Activated 1 output(s).\n"
+    assert not source.exists()
+    assert (active / "example.json").exists()
