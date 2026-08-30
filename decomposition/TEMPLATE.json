@@ -1,0 +1,13 @@
+[
+  {
+    "id": "unique-output-id",
+    "context": "Course or project",
+    "assessment": "Tutorial, assignment, sprint, etc.",
+    "question": "Question or work item this output serves",
+    "instruction": "The ONE correct line or code change to externalize",
+    "deadline": "2026-08-31T06:00:00",
+    "priority": 0,
+    "output_type": "direct",
+    "depends_on": []
+  }
+]
