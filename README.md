@@ -90,7 +90,13 @@ pytest -q
 
 ## Project status
 
-Version 1.1.0 — daily orientation and safe execution; previously 1.0.0.
+**Current release: [v1.1.0 — Low-Friction Daily Execution](https://github.com/GyLiber/gyliber-labor/releases/tag/v1.1.0).** Historical baseline: [v1.0.0 — Initial Stable Workflow](https://github.com/GyLiber/gyliber-labor/releases/tag/v1.0.0).
+
+Both tags were verified on 13 October 2026: `v1.0.0` refers to the 30 August 2026 release commit `58caf83b27eba8a9ea09b12eb7a8a90af3317a11`; `v1.1.0` refers to PR #1 merge `f7b03ac8bba155554490369648fb688863422189`. The former was published retrospectively on 13 October, not on its commit date. The v1.0.0 release was created using the `release-anchor/v1.0.0` historical branch; tags do not depend on that branch after publication.
+
+**Next actual-use checkpoint:** On 14 October 2026, inspect overdue `data/active` records before preparing current academic work. Keep old incomplete records unless deliberately archived through an approved process. Run `gyliber today` to view the next atomic output; verify the artifact in LaTeX or Git before pressing `D`. Do not treat a Labor completion as Command Center assessment readiness. Existing work is not automatically synchronized with Command Center.
+
+**Deferred engineering:** Add safeguards against stale outputs dominating prioritization, explicit date-only/timezone semantics, and evidence-linked completion only after observed daily usage. No new feature development is authorized by this documentation closeout.
 
 ## AI-assisted development
 
