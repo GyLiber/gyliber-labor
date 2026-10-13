@@ -87,6 +87,24 @@ def validate_decomposition(records: list[dict]) -> None:
                     f"for output: {record['id']}"
                 )
 
+    graph = {record["id"]: record["depends_on"] for record in records}
+    visiting = set()
+    visited = set()
+
+    def visit(node):
+        if node in visiting:
+            raise ValueError(f"Circular dependency involving: {node}")
+        if node in visited:
+            return
+        visiting.add(node)
+        for dependency in graph[node]:
+            visit(dependency)
+        visiting.remove(node)
+        visited.add(node)
+
+    for node in graph:
+        visit(node)
+
 
 def convert_decomposition(records: list[dict]) -> list[Output]:
     validate_decomposition(records)
@@ -152,6 +170,11 @@ def activate_prepared(
     prepared_files = sorted(prepared_directory.glob("*.json"))
 
     active_directory.mkdir(parents=True, exist_ok=True)
+
+    # Never silently overwrite unfinished work. Validate the entire batch first.
+    conflicts = [path.name for path in prepared_files if (active_directory / path.name).exists()]
+    if conflicts:
+        raise ValueError(f"Active outputs already exist: {', '.join(conflicts)}")
 
     for path in prepared_files:
         destination = active_directory / path.name
