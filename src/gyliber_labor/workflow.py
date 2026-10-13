@@ -5,8 +5,9 @@ from .priority import is_urgent, sort_outputs
 
 
 class Workflow:
-    def __init__(self, outputs: list[Output]):
+    def __init__(self, outputs: list[Output], completed_ids: set[str] | None = None):
         self.outputs = outputs
+        self.completed_ids = set(completed_ids or ())
         self.current: Output | None = None
         self._seen: set[str] = set()
 
@@ -28,15 +29,18 @@ class Workflow:
     ) -> Output | None:
         if self.current is not None:
             self.current.completed = True
+            self.completed_ids.add(self.current.id)
             self._seen.discard(self.current.id)
 
         self.current = self._select_next(now)
         return self.current
 
-    def refresh(self, outputs: list[Output]) -> None:
+    def refresh(self, outputs: list[Output], completed_ids: set[str] | None = None) -> None:
         current_id = self.current.id if self.current is not None else None
 
         self.outputs = outputs
+        if completed_ids is not None:
+            self.completed_ids = set(completed_ids)
 
         if current_id is not None:
             for output in outputs:
@@ -95,10 +99,8 @@ class Workflow:
         return available[0]
 
     def _dependencies_completed(self, output: Output) -> bool:
-        completed_ids = {
-            item.id
-            for item in self.outputs
-            if item.completed
+        completed_ids = self.completed_ids | {
+            item.id for item in self.outputs if item.completed
         }
 
         return all(
