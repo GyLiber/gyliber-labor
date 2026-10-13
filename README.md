@@ -5,7 +5,7 @@ GyLiber Labor is a local TUI-based externalization workflow tool.
 Its purpose is to present one currently required atomic output at a time and
 allow the user to externalize that output before moving to the next one.
 
-## Operating the Workflow
+## Daily use (v1.1.0)\n\nFrom the repository directory run `gyliber today` for a **read-only** next-output briefing. It reports overdue records rather than silently treating them as today's work; choose/prepare real current mathematical outputs before acting. `gyliber` starts the focused terminal view. No external services, automatic imports, or notifications are required. `D` records a completion **only after** you independently produce and check an external artifact.\n\nThe completed archive now satisfies dependencies after a restart. Preparation rejects dependency cycles; activation fails without overwriting any active record when an ID conflicts. Files in `data/active/` are not automatically discarded or reset. This remains a local, manually prepared tool; it does not synchronize with Command Center and does not verify mathematical correctness.\n\n## Operating the Workflow
 
 ### Prepare Work
 
@@ -84,7 +84,7 @@ pytest -q
 
 ## Project status
 
-Version 0.1.0 — initial development.
+Version 1.1.0 — daily orientation and safe execution; previously 1.0.0.
 
 ## AI-assisted development
 
