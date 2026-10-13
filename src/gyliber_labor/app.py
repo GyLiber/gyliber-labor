@@ -6,6 +6,7 @@ from .store import OutputStore
 from .tui import run_tui
 from .workflow import Workflow
 from .paths import ACTIVE_DIRECTORY, PREPARED_DIRECTORY
+from .morning import morning_report
 from .decomposition import (
     activate_prepared,
     load_decomposition,
@@ -23,6 +24,10 @@ def run() -> None:
 
         if command == "activate":
             activate()
+            return
+
+        if command == "today":
+            print(morning_report(OutputStore(ACTIVE_DIRECTORY), datetime.now()))
             return
 
     start_workflow()
@@ -53,7 +58,7 @@ def activate() -> None:
             PREPARED_DIRECTORY,
             ACTIVE_DIRECTORY,
         )
-    except OSError as error:
+    except (OSError, ValueError) as error:
         print(f"Activation failed: {error}")
         return
 
@@ -61,7 +66,7 @@ def activate() -> None:
 
 def start_workflow() -> None:
     store = OutputStore(ACTIVE_DIRECTORY)
-    workflow = Workflow(store.load_active())
+    workflow = Workflow(store.load_active(), {item.id for item in store.load_completed()})
 
     if workflow.start() is None:
         print("No active outputs.")
